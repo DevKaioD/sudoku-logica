@@ -13,6 +13,11 @@ Requisitos:
 
 ```bash
 python -m pip install python-sat
+
+# Interface gráfica
+python interface.py
+
+# Versão no terminal
 python sudoku.py
 ```
 
@@ -32,3 +37,7 @@ solucao = resolver_sudoku(tabuleiro)
 ```
 
 Retorna uma matriz 9x9 com a solução ou `None` quando o tabuleiro não possui solução.
+
+## Apresentação
+
+[ Link do Video (vou botar aqui depois q eu gravar)]
