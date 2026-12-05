@@ -100,4 +100,75 @@ for quadrant_j in [1, 2, 3]:
                     literal_2 = mapping_to_int[f"{value}_{mi2}_{matrix_j}_{qi2}_{quadrant_j}"]
                     formula.append([-literal_1, -literal_2])
 
-print(len(formula))
+# ADICIONAR OS RESOLVES DO TABULEIRO
+def resolver_sudoku(tabuleiro):
+    # Cria uma cópia da fórmula com as cláusulas das regras gerais
+    formula_completa = list(formula)
+
+    # Adiciona as dicas iniciais do tabuleiro como cláusulas unitárias
+    for linha in range(9):
+        for coluna in range(9):
+            valor = tabuleiro[linha][coluna]
+            if valor != 0:
+                qi = (linha // 3) + 1
+                mi = (linha % 3) + 1
+                qj = (coluna // 3) + 1
+                mj = (coluna % 3) + 1
+                literal = mapping_to_int[f"{valor}_{mi}_{mj}_{qi}_{qj}"]
+                formula_completa.append([literal])
+
+    # Inicializa o SAT Solver e adiciona todas as cláusulas
+    solver = Glucose4()
+    for clausula in formula_completa:
+        solver.add_clause(clausula)
+
+    # Resolve e reconstrói a matriz 9x9 a partir dos literais verdadeiros
+    if solver.solve():
+        modelo = solver.get_model()
+        solucao = [[0 for _ in range(9)] for _ in range(9)]
+
+        for lit in modelo:
+            if lit > 0:
+                prop = mapping_from_int[lit]
+                valor, mi, mj, qi, qj = map(int, prop.split('_'))
+                linha = (qi - 1) * 3 + (mi - 1)
+                coluna = (qj - 1) * 3 + (mj - 1)
+                solucao[linha][coluna] = valor
+
+        return solucao
+    return None
+
+def imprimir_tabuleiro(tabuleiro):
+    for i in range(9):
+        if i % 3 == 0 and i != 0:
+            print("-" * 21)
+        linha_str = ""
+        for j in range(9):
+            if j % 3 == 0 and j != 0:
+                linha_str += "| "
+            linha_str += f"{tabuleiro[i][j]} "
+        print(linha_str)
+
+# Tabuleiro do enunciado da atividade (0 = espaço vazio)
+# O uso de __name__ == "__main__" garante que, caso este arquivo seja importado como módulo, o tabuleiro de exemplo não seja resolvido nem impresso automaticamente,
+# rodando apenas quando o script for executado diretamente.
+if __name__ == "__main__":
+    sudoku_atividade = [
+        [5, 3, 0, 0, 7, 0, 0, 0, 0],
+        [6, 0, 0, 1, 9, 5, 0, 0, 0],
+        [0, 9, 8, 0, 0, 0, 0, 6, 0],
+        [8, 0, 0, 0, 6, 0, 0, 0, 3],
+        [4, 0, 0, 8, 0, 3, 0, 0, 1],
+        [7, 0, 0, 0, 2, 0, 0, 0, 6],
+        [0, 6, 0, 0, 0, 0, 2, 8, 0],
+        [0, 0, 0, 4, 1, 9, 0, 0, 5],
+        [0, 0, 0, 0, 8, 0, 0, 7, 9]
+    ]
+
+    solucao = resolver_sudoku(sudoku_atividade)
+
+    if solucao:
+        print("Sudoku Resolvido com Sucesso:\n")
+        imprimir_tabuleiro(solucao)
+    else:
+        print("O Sudoku fornecido não possui solução.")
