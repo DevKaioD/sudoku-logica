@@ -40,4 +40,4 @@ Retorna uma matriz 9x9 com a solução ou `None` quando o tabuleiro não possui 
 
 ## Apresentação
 
-[ Link do Video (vou botar aqui depois q eu gravar)]
+[Vídeo de apresentação](https://www.youtube.com/watch?v=OIZjpPX0iYY)
